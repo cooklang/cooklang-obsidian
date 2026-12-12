@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.16.0](https://github.com/cooklang/cooklang-obsidian/compare/0.15.1...0.16.0) (2026-12-12)
+
+
+### Features
+
+* export print-ready recipe PDFs from preview ([#191](https://github.com/cooklang/cooklang-obsidian/issues/191)) ([347f18f](https://github.com/cooklang/cooklang-obsidian/commit/347f18f760488f2b445b85c8e3f41ef4c20df1f3))
+
+
+### Bug Fixes
+
+* **deps:** bump @cooklang/cooklang to 0.20.0 ([#192](https://github.com/cooklang/cooklang-obsidian/issues/192)) ([1624ff8](https://github.com/cooklang/cooklang-obsidian/commit/1624ff83802113fcbae801f17db51e4a45555ff8))
+
 ## [0.15.1](https://github.com/cooklang/cooklang-obsidian/compare/0.15.0...0.15.1) (2026-10-24)
 
 
