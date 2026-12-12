@@ -281,13 +281,15 @@ export default class CookPlugin extends Plugin {
       },
     });
 
-    this.addCommand({
-      id: 'edit-as-markdown',
-      name: 'Edit recipe source',
+    for (const [id, name, run] of [
+      ['export-recipe-pdf', 'Export recipe to PDF', (view: CookView) => view.exportPdf()],
+      ['edit-as-markdown', 'Edit recipe source', (view: CookView) => this.editAsMarkdown(view.leaf)],
+    ] as const) this.addCommand({
+      id, name,
       checkCallback: checking => {
         const leaf = this.app.workspace.activeLeaf;
         if (!leaf || !(leaf.view instanceof CookView) || !leaf.view.file) return false;
-        if (!checking) void this.editAsMarkdown(leaf);
+        if (!checking) void run(leaf.view);
         return true;
       },
     });

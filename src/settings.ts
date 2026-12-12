@@ -10,6 +10,8 @@ declare class CookPlugin extends Plugin {
 export class CooklangSettings {
   /** Internal marker used to show release notes only once per plugin version. */
   lastSeenVersion?: string;
+  pdfFontPath?: string;
+  pdfBoldFontPath?: string;
   showImages: boolean = true;
   showIngredientList: boolean = true;
   showCookwareList: boolean = true;
@@ -62,6 +64,27 @@ export class CookSettingsTab extends PluginSettingTab {
           this.plugin.settings.defaultRecipeFormat = value as RecipeFormat;
           await this.plugin.saveData(this.plugin.settings);
         }));
+
+    new Setting(containerEl).setName('PDF export').setHeading();
+    const { settings } = this.plugin;
+    const paths = this.app.vault.getFiles().map(file => file.path)
+      .filter(path => /\.(ttf|otf)$/i.test(path)).sort((a, b) => a.localeCompare(b));
+    const fontPicker = (key: 'pdfFontPath' | 'pdfBoldFontPath', name: string, fallback: string, desc: string) =>
+      new Setting(containerEl).setName(name).setDesc(desc).addDropdown(dropdown => {
+        const selected = settings[key] ?? '';
+        dropdown.addOption('', fallback);
+        for (const path of paths) dropdown.addOption(path, path);
+        if (selected && !paths.includes(selected)) dropdown.addOption(selected, selected + ' (unavailable)');
+        dropdown.setValue(selected).onChange(value => {
+          settings[key] = value;
+          boldPicker.setDisabled(!settings.pdfFontPath);
+          return this.plugin.saveData(settings);
+        });
+      });
+    fontPicker('pdfFontPath', 'PDF font', 'Helvetica (built-in)',
+      'Copy a .ttf or .otf file into this vault and reopen settings. Only exported PDFs use this font.');
+    const boldPicker = fontPicker('pdfBoldFontPath', 'PDF bold font', 'Same as PDF font',
+      'Choose a bold face for your custom PDF font.').setDisabled(!settings.pdfFontPath);
 
     new Setting(containerEl)
       .setName('Preview Options')

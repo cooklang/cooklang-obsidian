@@ -35,6 +35,12 @@ Opening a recipe in Preview shows a single rich recipe page:
 Each of these can be toggled in the plugin settings (Servings scaler, Two-column layout,
 Step tracking), falling back to a simple stacked list.
 
+## PDF export
+
+Use the preview’s download button, pane menu, or **Cooklang Editor: Export recipe to PDF**. The PDF uses the selected scale and saves beside the recipe with a numbered filename for repeat exports. Totals appear under the defining section, with separately declared ingredients in the first section.
+
+PDFs default to Helvetica. To embed a custom font, copy regular and optional bold `.ttf` or `.otf` files into the vault, then reopen **Settings → Cooklang Editor → PDF export**. With no bold face, the regular face serves both weights. Preview fonts stay unchanged. No fonts are bundled or downloaded. Arabic, Hebrew, and lines with unsupported characters render as images.
+
 ## Markdown recipes
 
 Recipes can be stored in three formats:

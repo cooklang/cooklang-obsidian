@@ -42,15 +42,13 @@ function sassStyles() {
   };
 }
 
-function markdownString() {
+function textAssets() {
   return {
-    name: 'markdown-string',
+    name: 'text-assets',
     load(id) {
-      if (!id.endsWith('.md')) {
-        return null;
-      }
-
-      return `export default ${JSON.stringify(readFileSync(id, 'utf8'))};`;
+      if (!id.endsWith('.md') && !id.endsWith('.compressed.json')) return null;
+      const data = readFileSync(id, 'utf8');
+      return `export default ${JSON.stringify(id.endsWith('.md') ? data : JSON.parse(data))};`;
     }
   };
 }
@@ -123,7 +121,7 @@ export default {
     commonjs({
       include: ['node_modules/**', 'src/mode/**']
     }),
-    markdownString(),
+    textAssets(),
     sassStyles(),
     url({
       include: ['**/*.mp3'],
