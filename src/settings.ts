@@ -1,4 +1,4 @@
-import { App, Plugin, PluginSettingTab, Setting, type DropdownComponent } from 'obsidian';
+import { App, Plugin, PluginSettingTab, Setting } from 'obsidian';
 import { CookView } from './cookView';
 import { RECIPE_FORMATS, type RecipeFormat } from './utils/recipeFiles';
 
@@ -10,8 +10,8 @@ declare class CookPlugin extends Plugin {
 export class CooklangSettings {
   /** Internal marker used to show release notes only once per plugin version. */
   lastSeenVersion?: string;
-  pdfFontPath: string = '';
-  pdfBoldFontPath: string = '';
+  pdfFontPath?: string;
+  pdfBoldFontPath?: string;
   showImages: boolean = true;
   showIngredientList: boolean = true;
   showCookwareList: boolean = true;
@@ -66,33 +66,25 @@ export class CookSettingsTab extends PluginSettingTab {
         }));
 
     new Setting(containerEl).setName('PDF export').setHeading();
-    const fontPaths = this.app.vault.getFiles()
-      .filter(file => /\.(ttf|otf)$/i.test(file.path))
-      .map(file => file.path)
-      .sort((a, b) => a.localeCompare(b));
-    let boldFontPicker: DropdownComponent | undefined;
-    for (const [key, name, description, defaultLabel] of [
-      ['pdfFontPath', 'PDF font', 'Choose a font from this vault. To add one, copy a .ttf or .otf file into the vault and reopen settings. Only exported PDFs use this font.', 'Helvetica (built-in)'],
-      ['pdfBoldFontPath', 'PDF bold font', 'Choose a bold face for your custom PDF font.', 'Same as PDF font'],
-    ] as const) {
-      new Setting(containerEl).setName(name).setDesc(description).addDropdown(dropdown => {
-        dropdown.addOption('', defaultLabel);
-        for (const path of fontPaths) dropdown.addOption(path, path);
-        const selected = this.plugin.settings[key];
-        if (selected && !fontPaths.includes(selected)) {
-          dropdown.addOption(selected, selected + ' (unavailable)');
-        }
-        dropdown.setValue(selected).onChange(async value => {
-          this.plugin.settings[key] = value;
-          if (key === 'pdfFontPath') boldFontPicker?.setDisabled(!value);
-          await this.plugin.saveData(this.plugin.settings);
+    const { settings } = this.plugin;
+    const paths = this.app.vault.getFiles().map(file => file.path)
+      .filter(path => /\.(ttf|otf)$/i.test(path)).sort((a, b) => a.localeCompare(b));
+    const fontPicker = (key: 'pdfFontPath' | 'pdfBoldFontPath', name: string, fallback: string, desc: string) =>
+      new Setting(containerEl).setName(name).setDesc(desc).addDropdown(dropdown => {
+        const selected = settings[key] ?? '';
+        dropdown.addOption('', fallback);
+        for (const path of paths) dropdown.addOption(path, path);
+        if (selected && !paths.includes(selected)) dropdown.addOption(selected, selected + ' (unavailable)');
+        dropdown.setValue(selected).onChange(value => {
+          settings[key] = value;
+          boldPicker.setDisabled(!settings.pdfFontPath);
+          return this.plugin.saveData(settings);
         });
-        if (key === 'pdfBoldFontPath') {
-          boldFontPicker = dropdown;
-          dropdown.setDisabled(!this.plugin.settings.pdfFontPath);
-        }
       });
-    }
+    fontPicker('pdfFontPath', 'PDF font', 'Helvetica (built-in)',
+      'Copy a .ttf or .otf file into this vault and reopen settings. Only exported PDFs use this font.');
+    const boldPicker = fontPicker('pdfBoldFontPath', 'PDF bold font', 'Same as PDF font',
+      'Choose a bold face for your custom PDF font.').setDisabled(!settings.pdfFontPath);
 
     new Setting(containerEl)
       .setName('Preview Options')

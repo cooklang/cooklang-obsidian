@@ -37,11 +37,9 @@ Step tracking), falling back to a simple stacked list.
 
 ## PDF export
 
-From a recipe preview, use the download toolbar action, pane menu, or **Cooklang Editor: Export recipe to PDF** command. The PDF uses the selected serving scale and is saved beside the recipe. Repeated exports receive numbered filenames.
+Use the preview’s download button, pane menu, or **Cooklang Editor: Export recipe to PDF**. The PDF uses the selected scale and saves beside the recipe with a numbered filename for repeat exports. Totals appear under the defining section, with separately declared ingredients in the first section.
 
-PDFs use built-in Helvetica by default. Under **Settings → Cooklang Editor → PDF export**, choose regular and bold fonts from the font pickers. To add a font, copy a `.ttf` or `.otf` file into your vault and reopen settings. Only exported PDFs use these fonts; the live preview keeps its theme font. A supplied font is subset and embedded in the PDF. If no bold file is supplied, the regular face serves both weights. No font files are downloaded or bundled with the plugin.
-
-Text outside the selected font's character set, and Arabic/Hebrew text requiring bidirectional layout, is rendered as complete lines using the platform's font support. Those fallback lines are images rather than selectable PDF text. Grouped ingredient totals appear in the definition's section; separately declared ingredients appear in the first section.
+PDFs default to Helvetica. To embed a custom font, copy regular and optional bold `.ttf` or `.otf` files into the vault, then reopen **Settings → Cooklang Editor → PDF export**. With no bold face, the regular face serves both weights. Preview fonts stay unchanged. No fonts are bundled or downloaded. Arabic, Hebrew, and lines with unsupported characters render as images.
 
 ## Markdown recipes
 

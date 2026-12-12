@@ -1,7 +1,6 @@
 import typescript from '@rollup/plugin-typescript';
 import {nodeResolve} from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
-import json from '@rollup/plugin-json';
 import url from '@rollup/plugin-url';
 import wasm from '@rollup/plugin-wasm';
 import svelte from 'rollup-plugin-svelte';
@@ -43,15 +42,13 @@ function sassStyles() {
   };
 }
 
-function markdownString() {
+function textAssets() {
   return {
-    name: 'markdown-string',
+    name: 'text-assets',
     load(id) {
-      if (!id.endsWith('.md')) {
-        return null;
-      }
-
-      return `export default ${JSON.stringify(readFileSync(id, 'utf8'))};`;
+      if (!id.endsWith('.md') && !id.endsWith('.compressed.json')) return null;
+      const data = readFileSync(id, 'utf8');
+      return `export default ${JSON.stringify(id.endsWith('.md') ? data : JSON.parse(data))};`;
     }
   };
 }
@@ -124,8 +121,7 @@ export default {
     commonjs({
       include: ['node_modules/**', 'src/mode/**']
     }),
-    json(),
-    markdownString(),
+    textAssets(),
     sassStyles(),
     url({
       include: ['**/*.mp3'],

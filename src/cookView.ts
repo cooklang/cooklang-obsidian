@@ -58,26 +58,21 @@ export class CookView extends TextFileView {
         try {
             const model = get(this.previewStore);
             if (!model?.file || model.file !== this.file) throw new Error('Recipe preview is still loading.');
+            const { vault } = this.app;
             const base = model.file.path.replace(/(?:\.cook)?\.md$|\.cook$/i, '');
-            const readFont = async (path: string): Promise<Uint8Array> => {
-                if (!/\.(ttf|otf)$/i.test(path) || path.split(/[\\/]/).includes('..') || /^[\\/]/.test(path)) {
+            const readFont = async (path: string) => {
+                if (!/\.(ttf|otf)$/i.test(path) || path.split(/[\\/]/).includes('..') || /^(?:[a-z]:|[\\/])/i.test(path))
                     throw new Error('Choose a .ttf or .otf font path inside the vault.');
-                }
-                return new Uint8Array(await this.app.vault.adapter.readBinary(normalizePath(path)));
+                return new Uint8Array(await vault.adapter.readBinary(normalizePath(path)));
             };
-            const regularPath = this.settings.pdfFontPath?.trim();
-            const boldPath = this.settings.pdfBoldFontPath?.trim();
-            const fonts = regularPath ? {
-                regular: await readFont(regularPath),
-                bold: boldPath ? await readFont(boldPath) : undefined,
-            } : undefined;
-            const bytes = await createPdf(model, fonts);
-            const buffer = new Uint8Array(bytes).buffer;
+            const regular = this.settings.pdfFontPath?.trim(), bold = this.settings.pdfBoldFontPath?.trim();
+            const fonts = regular && { regular: await readFont(regular), bold: bold ? await readFont(bold) : undefined };
+            const buffer = new Uint8Array(await createPdf(model, fonts || undefined)).buffer;
             for (let n = 1; ; n++) {
                 const path = base + (n === 1 ? '' : ' (' + n + ')') + '.pdf';
-                if (await this.app.vault.adapter.exists(path)) continue;
-                try { await this.app.vault.createBinary(path, buffer); }
-                catch (error) { if (await this.app.vault.adapter.exists(path)) continue; throw error; }
+                if (await vault.adapter.exists(path)) continue;
+                try { await vault.createBinary(path, buffer); }
+                catch (error) { if (await vault.adapter.exists(path)) continue; throw error; }
                 new Notice('Saved ' + path);
                 return;
             }
