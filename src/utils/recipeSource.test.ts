@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isRecipeSource } from './recipeSource';
+import { isRecipeSource, recognizeRecipeFile } from './recipeSource';
 
 describe('recipe source eligibility', () => {
     // JSON is a YAML subset; Obsidian supplies the YAML implementation at runtime.
@@ -33,5 +33,32 @@ describe('recipe source eligibility', () => {
         expect(isRecipeSource('Dinner.md', source, parse)).toBe(true);
         expect(isRecipeSource('Dinner.md', source.replace('true', 'false'), parse)).toBe(false);
         expect(isRecipeSource('Dinner.txt', source, parse)).toBe(false);
+    });
+});
+
+describe('recipe file recognition with an unloaded Markdown view', () => {
+    const parse = JSON.parse;
+    const cachedRecipe = { frontmatter: { recipe: true } };
+    const cachedPlainNote = { frontmatter: {} };
+
+    it('falls back to cached frontmatter while a newly opened editor buffer is empty', () => {
+        expect(recognizeRecipeFile('Dinner.md', '', parse, cachedRecipe)).toBe(true);
+        expect(recognizeRecipeFile('Dinner.md', '', parse, cachedPlainNote)).toBe(false);
+    });
+
+    it('waits for metadata when neither the editor nor the cache has loaded yet', () => {
+        expect(recognizeRecipeFile('Dinner.md', '', parse, null)).toBeUndefined();
+        expect(recognizeRecipeFile('Dinner.md', undefined, parse, undefined)).toBeUndefined();
+    });
+
+    it('prefers a loaded buffer over stale cached frontmatter', () => {
+        expect(recognizeRecipeFile('Dinner.md', '---\n{"recipe":false}\n---\nMix.', parse, cachedRecipe)).toBe(false);
+        expect(recognizeRecipeFile('Dinner.md', '---\n{"recipe":true}\n---\nMix.', parse, null)).toBe(true);
+        expect(recognizeRecipeFile('Dinner.md', 'Mix.', parse, cachedRecipe)).toBe(false);
+    });
+
+    it('still recognizes Cooklang extensions without a buffer or cache', () => {
+        expect(recognizeRecipeFile('Dinner.cook', undefined, parse, null)).toBe(true);
+        expect(recognizeRecipeFile('Dinner.cook.md', '', parse, null)).toBe(true);
     });
 });
