@@ -28,7 +28,7 @@ import { RecipeFormatModal } from './ui/RecipeFormatModal';
 import { RecipeEmbedChild } from './ui/RecipeEmbedChild';
 import { wholeRecipeEmbedRoot, WholeRecipeEmbedRegistry } from './utils/wholeRecipeEmbeds';
 import { nativeCookEditor } from './mode/cook/nativeEditor';
-import { isRecipeSource } from './utils/recipeSource';
+import { isRecipeSource, recognizeRecipeFile } from './utils/recipeSource';
 import { RecipeSessions, type RecipeSession } from './services/RecipeSessions';
 import { TimerService } from './services/TimerService';
 import timerMp3 from './timer.mp3';
@@ -152,12 +152,11 @@ export default class CookPlugin extends Plugin {
       (path, leaf) => {
         const file = this.app.vault.getAbstractFileByPath(path);
         if (!(file instanceof TFile)) return false;
-        if (isRecipeFile(path)) return true;
-        if (leaf.view instanceof MarkdownView && leaf.view.file === file) {
-          return isRecipeSource(path, leaf.view.editor.getValue(), parseYaml);
-        }
+        const liveSource = leaf.view instanceof MarkdownView && leaf.view.file === file
+          ? leaf.view.editor.getValue()
+          : undefined;
         const cache = this.app.metadataCache.getFileCache(file);
-        return cache ? isRecipeFile(path, cache.frontmatter) : undefined;
+        return recognizeRecipeFile(path, liveSource, parseYaml, cache);
       },
       async (leaf, type, path, isCurrent) => {
         if (leaf.view instanceof TextFileView) await leaf.view.save();

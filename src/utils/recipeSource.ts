@@ -15,3 +15,24 @@ export function isRecipeSource(path: string, source: string, parseYaml: (yaml: s
         return false;
     }
 }
+
+export interface RecipeFileCache {
+    frontmatter?: unknown;
+}
+
+/**
+ * Decide whether a file has to be opened as a Cooklang recipe.
+ * A live Markdown buffer is authoritative once loaded; otherwise fall back to
+ * the metadata cache so a newly created view does not get marked as non-recipe
+ * before its text arrives.
+ */
+export function recognizeRecipeFile(
+    path: string,
+    liveSource: string | undefined,
+    parseYaml: (yaml: string) => unknown,
+    cache: RecipeFileCache | null | undefined,
+): boolean | undefined {
+    if (isRecipeFile(path)) return true;
+    if (liveSource) return isRecipeSource(path, liveSource, parseYaml);
+    return cache ? isRecipeFile(path, cache.frontmatter) : undefined;
+}
