@@ -45,7 +45,7 @@
     "pdf-lib": "1.17.1",
     "rollup": "^4.70.2",
     "rollup-plugin-svelte": "^7.2.3",
-    "sass": "^1.109.0",
+    "sass": "^2.3.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.8.0",
     "tslib": "^2.9.1",
